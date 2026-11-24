@@ -4,6 +4,7 @@ const path = require("path");
 const ROOT = path.join(__dirname, "..");
 const MANUALLY_MAINTAINED_PAGES = new Set([
   "da/index.html",
+  "da/ai-credit-report/index.html",
   "da/ai-credit-report/order/index.html",
 ]);
 
@@ -262,6 +263,7 @@ const guides = [
   },
   {
     slug: "kreditrapport-for-virksomheder",
+    updated: true,
     title: "Kreditrapport for virksomheder: indhold og brug",
     description:
       "Se, hvad en kreditrapport for en dansk virksomhed indeholder, og hvordan du bruger den, når du fastsætter kredit og betalingsvilkår.",
@@ -295,18 +297,19 @@ const guides = [
       ],
       [
         "Hvad koster en kreditrapport?",
-        "På CreditReports.dk koster en basisrapport 1 euro og en AI-understøttet kreditrapport 3 euro som engangskøb.",
+        "På CreditReports.dk koster en basisrapport 2 euro (ca. 15 kr.) og en AI-understøttet kreditrapport 3 euro (ca. 22 kr.) som engangskøb. DKK-beløbene er vejledende. Betaling sker i euro (EUR); din banks valutakurs og eventuelle gebyrer kan ændre beløbet i kroner.",
       ],
     ],
     sources: ["cvr", "accounts"],
   },
   {
     slug: "tjek-virksomhed-cvr",
-    title: "Tjek virksomhed og CVR-nummer før en aftale",
+    updated: true,
+    title: "Find CVR-nummer og tjek en dansk virksomhed",
     description:
-      "Tjek navn, CVR-nummer, status og regnskab, før du handler med en dansk virksomhed eller indgår et samarbejde.",
+      "Find en virksomheds CVR-nummer med navn eller CVR. Se gratis virksomhedsoplysninger og regnskaber, og vælg en kreditrapport, hvis du skal vurdere betalingsevnen.",
     answer:
-      "Tjek, at det ottecifrede CVR-nummer passer til navnet på tilbuddet, fakturaen eller aftalen. Se derefter, om virksomheden er aktiv, og kontrollér selskabsform, adresse, branche og ledelse. Hvis aftalen er stor eller indebærer kredit, bør du også læse den seneste årsrapport og se, hvordan økonomien har udviklet sig.",
+      "Find CVR-nummeret ved at søge på virksomhedens navn, og vælg den rigtige juridiske enhed i søgeresultaterne. Har du allerede nummeret, kan du søge direkte på det. Tjek, at det ottecifrede CVR-nummer passer til navnet på tilbuddet, fakturaen eller aftalen. Se derefter, om virksomheden er aktiv, og kontrollér selskabsform, adresse, branche og ledelse. Hvis aftalen er stor eller indebærer kredit, bør du også læse den seneste årsrapport og se, hvordan økonomien har udviklet sig.",
     sections: [
       [
         "Hvorfor CVR-nummeret er afgørende",
@@ -550,7 +553,7 @@ function guideSchema(guide, canonical) {
       headline: guide.title,
       description: guide.description,
       datePublished: "2026-08-25",
-      dateModified: "2026-08-25",
+      dateModified: guide.updated ? "2026-11-24" : "2026-08-25",
       inLanguage: "da-DK",
       author: {
         "@type": "Organization",
@@ -612,16 +615,18 @@ ${hero('<a href="/da/guides/">Guides</a>', guide.title, guide.description)}
     <div class="guide-layout container">
       <div class="guide-main">
         <p class="guide-answer">${guide.answer}</p>
-        <p class="guide-byline">Udarbejdet af Valuatum Oy's kreditanalyseteam · Sidst opdateret 25. august 2026</p>
+        <p class="guide-byline">Udarbejdet af Valuatum Oy's kreditanalyseteam · Sidst opdateret ${guide.updated ? "24. november 2026" : "25. august 2026"}</p>
         ${guide.sections.map(([heading, text]) => `<section><h2>${heading}</h2><p>${text}</p></section>`).join("\n")}
+        ${guide.updated ? `<section class="guide-report-cta" aria-labelledby="report-choice-heading"><h2 id="report-choice-heading">Fra CVR-tjek til kreditbeslutning</h2><p>Find virksomheden med navn eller CVR. Kontrollér først den gratis profil og regnskabsperioden. Skal du give kredit, kan du derefter vælge en standardrapport til €2 (ca. 15 kr.) eller en AI-kreditrapport til €3 (ca. 22 kr.) på virksomhedssiden.</p><p>Engangskøb uden abonnement. DKK-beløbene er vejledende; betaling sker i euro (EUR).</p><div class="guide-report-actions"><a class="btn btn-primary" href="#find-virksomhed">Find virksomhed</a><a class="btn btn-outline-dark" href="/sample-reports/ai-credit-report-sample.pdf" target="_blank" rel="noopener">Se AI-eksempelrapport (PDF)</a></div></section>` : ""}
         <section><h2>Tjekliste</h2><ul class="guide-checklist">${guide.checklist.map((item) => `<li>${item}</li>`).join("")}</ul></section>
         <section><h2>Ofte stillede spørgsmål</h2>${guide.faqs.map(([question, answer]) => `<details class="guide-faq"><summary>${question}</summary><p>${answer}</p></details>`).join("")}</section>
         <section class="guide-sources"><h2>Kilder og metode</h2><p>Guiden bygger på officielle virksomheds- og regnskabsdata. CreditReports.dk bruger desuden nøgletal og kreditrisikomodeller beregnet af Valuatum. Indholdet er lavet som støtte til jeres egen vurdering.</p><ul>${sources.map(([label, href]) => `<li><a href="${href}" target="_blank" rel="noopener">${label}</a></li>`).join("")}</ul></section>
       </div>
-      <aside class="guide-aside" aria-label="Virksomhedssøgning">
+      <aside class="guide-aside"${guide.updated ? ' id="find-virksomhed"' : ""} aria-label="Virksomhedssøgning">
         <h2>Undersøg en virksomhed</h2>
         <p>Søg efter navn eller CVR-nummer, og se regnskaber, nøgletal og kreditrapport på virksomhedens profil.</p>
-        <form class="guide-search search-bar-form" role="search" data-search-base="https://companies.creditreports.dk/da/"><input class="search-input" type="search" name="q" placeholder="Navn eller CVR" aria-label="Søg virksomhed"><button type="submit" class="search-btn">Søg</button></form>
+        <form class="guide-search search-bar-form" role="search" action="https://companies.creditreports.dk/da/" method="get" data-search-base="https://companies.creditreports.dk/da/"><input class="search-input" type="search" name="q" placeholder="Navn eller CVR" aria-label="Søg virksomhed"><button type="submit" class="search-btn">Søg</button></form>
+        ${guide.updated ? `<noscript><p>Søgning med forslag kræver JavaScript. <a href="https://companies.creditreports.dk/da/companies/133268/jysk-as/">Se JYSK A/S som eksempel</a>, eller <a href="https://companies.creditreports.dk/da/">åbn virksomhedssøgningen</a>.</p></noscript>` : ""}
         <a href="/da/guides/" class="guide-hub-link">Se alle guides</a>
       </aside>
     </div>
@@ -731,7 +736,7 @@ write(
         <div class="reveal" data-delay="100">
           <div style="background:var(--white);border:1px solid var(--color-border);border-radius:var(--r-xl);padding:2rem;box-shadow:0 8px 32px rgba(11,31,58,0.07);">
             <p style="font-size:var(--text-sm);font-weight:500;color:var(--charcoal);margin-bottom:1rem;">Søg efter virksomhed</p>
-            <form class="search-bar-form" role="search" data-search-base="https://companies.creditreports.dk/da/">
+            <form class="search-bar-form" role="search" action="https://companies.creditreports.dk/da/" method="get" data-search-base="https://companies.creditreports.dk/da/">
               <div class="search-bar" style="border-radius:var(--r-md);"><input class="search-input" type="search" name="q" placeholder="fx Jysk A/S eller CVR-nummer" aria-label="Søg" autocomplete="off"><button type="submit" class="search-btn">Søg</button></div>
             </form>
             <p style="font-size:var(--text-sm);font-weight:300;color:var(--gray-steel);line-height:1.6;margin-top:1.25rem;">Virksomhedssøgningen ligger på companies.creditreports.dk, hvorfra du kan åbne rapporter og platformen.</p>
@@ -854,7 +859,7 @@ write(
     scripts: ["nav", "main", "search", "checkout"],
     body: `
 ${hero("Bestil rapport", "Søg virksomhed og bestil<br>AI Credit Report", "Find den danske virksomhed, du vil analysere, og gå videre til rapportbestilling.")}
-  <section class="content-section"><div class="container" style="max-width:760px;"><form class="search-bar-form reveal" role="search" data-search-base="https://companies.creditreports.dk/da/"><div class="search-bar"><input class="search-input" type="search" name="q" placeholder="Søg efter virksomhedsnavn eller CVR-nummer" aria-label="Søg virksomhed" autocomplete="off"><button type="submit" class="search-btn">Søg</button></div></form><div class="feature-card reveal" style="margin-top:2rem;"><h2 class="feature-title">Pris: €3 per rapport</h2><p class="feature-body">Rapporten leveres som PDF og indeholder finansielle data, kreditrisiko, AI-understøttet analyse og en beslutningsklar konklusion.</p><a href="https://companies.creditreports.dk/da/" class="btn btn-primary">Åbn virksomhedssøgning</a></div></div></section>`,
+  <section class="content-section"><div class="container" style="max-width:760px;"><form class="search-bar-form reveal" role="search" action="https://companies.creditreports.dk/da/" method="get" data-search-base="https://companies.creditreports.dk/da/"><div class="search-bar"><input class="search-input" type="search" name="q" placeholder="Søg efter virksomhedsnavn eller CVR-nummer" aria-label="Søg virksomhed" autocomplete="off"><button type="submit" class="search-btn">Søg</button></div></form><div class="feature-card reveal" style="margin-top:2rem;"><h2 class="feature-title">Pris: €3 per rapport</h2><p class="feature-body">Rapporten leveres som PDF og indeholder finansielle data, kreditrisiko, AI-understøttet analyse og en beslutningsklar konklusion.</p><a href="https://companies.creditreports.dk/da/" class="btn btn-primary">Åbn virksomhedssøgning</a></div></div></section>`,
   }),
 );
 

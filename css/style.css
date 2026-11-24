@@ -1349,6 +1349,54 @@ button.search-dropdown-link {
   color: var(--blue);
   font-weight: 500;
 }
+.guide-report-cta {
+  padding: 1.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--off-white);
+}
+.guide-report-cta p {
+  margin-bottom: 1rem;
+}
+.guide-report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+  align-items: center;
+}
+.guide-report-actions > a:not(.btn) {
+  color: var(--blue);
+  text-decoration: underline;
+}
+.company-profile-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+.company-profile-links li {
+  min-width: 0;
+  padding: 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--white);
+}
+.company-profile-links a {
+  color: var(--blue);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.company-profile-links span {
+  display: block;
+  margin-top: 0.5rem;
+  color: var(--gray-steel);
+  font-size: var(--text-sm);
+}
+#find-virksomhed {
+  scroll-margin-top: calc(var(--nav-h) + 1rem);
+}
 .guide-faq {
   border-top: 1px solid var(--color-border);
 }
