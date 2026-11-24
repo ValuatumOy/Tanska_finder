@@ -63,6 +63,24 @@
     }
   }
 
+  function trackReportDemo(event) {
+    if (!loaded || currentConsent() !== 'granted') return;
+    const link = event.target instanceof Element && event.target.closest('a[href]');
+    if (!link) return;
+    const path = new URL(link.href).pathname;
+    const type = {
+      '/sample-reports/ai-credit-report-sample.pdf': 'ai',
+      '/sample-reports/JYSK_A_S_luottomuistio.pdf': 'ai',
+      '/ai_credit_risk_report_demo.pdf': 'ai',
+      '/credit_risk_report_demo.pdf': 'standard'
+    }[path];
+    if (type) window.gtag('event', 'report_demo_open', { report_type: type, site_section: 'marketing' });
+  }
+  document.addEventListener('click', trackReportDemo);
+  document.addEventListener('auxclick', (event) => {
+    if (event.button === 1) trackReportDemo(event);
+  });
+
   function loadAnalytics() {
     if (loaded) return;
     loaded = true;
