@@ -1054,6 +1054,12 @@ body::before {
   background: var(--blue-deep);
 }
 
+@media (scripting: none) {
+  .search-bar-form[action] .search-btn {
+    display: inline-block;
+  }
+}
+
 .search-dropdown {
   position: absolute;
   top: calc(100% + var(--search-dropdown-offset));
