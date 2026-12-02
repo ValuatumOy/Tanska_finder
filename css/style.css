@@ -1343,6 +1343,13 @@ button.search-dropdown-link {
   width: 100%;
   min-width: 0;
 }
+.guide-hero-search {
+  max-width: 34rem;
+  scroll-margin-top: calc(var(--nav-h) + 1rem);
+}
+.guide-hero-search .guide-search {
+  margin-top: 1.5rem;
+}
 .guide-hub-link {
   display: inline-block;
   margin-top: 1rem;

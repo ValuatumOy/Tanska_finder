@@ -381,6 +381,7 @@
         </div>
         <div class="footer-col">
           <span class="footer-col-label">${text.companyLabel}</span>
+          ${locale === "da" ? `<a href="${pagePath(locale, "om-data-og-kreditvurdering/")}" class="footer-link">Datakilder og metode</a>` : ""}
           <a href="${pagePath(locale, "contact/")}" class="footer-link">${text.contactUs}</a>
           <a href="${LOGIN}" class="footer-link" target="_blank" rel="noopener">${text.login}</a>
           <a href="${pagePath(locale, "create-account/")}" class="footer-link">${text.createAccount}</a>

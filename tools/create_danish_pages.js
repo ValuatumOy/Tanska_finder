@@ -180,14 +180,13 @@ const creditRiskSoftwareSchemaDa = `<script type="application/ld+json">
   }
   </script>`;
 
-const hero = (category, title, sub, actions = "") => `
-  <section class="page-hero">
+const hero = (category, title, sub, actions = "", hasSearch = false) => `
+  <section class="page-hero${hasSearch ? " page-hero--search" : ""}">
     <div class="page-hero-overlay"></div>
     <div class="page-hero-content">
       <span class="page-category">${category}</span>
       <h1 class="page-hero-title">${title}</h1>
-      <p class="page-hero-sub">${sub}</p>
-      ${actions}
+      <p class="page-hero-sub">${sub}</p>${actions ? `\n      ${actions}` : ""}
     </div>
   </section>`;
 
@@ -305,9 +304,11 @@ const guides = [
   {
     slug: "tjek-virksomhed-cvr",
     updated: true,
-    title: "Find CVR-nummer og tjek en dansk virksomhed",
+    modified: "2026-12-02",
+    searchFirst: true,
+    title: "Tjek CVR-nummer og se virksomhedens regnskab",
     description:
-      "Find en virksomheds CVR-nummer med navn eller CVR. Se gratis virksomhedsoplysninger og regnskaber, og vælg en kreditrapport, hvis du skal vurdere betalingsevnen.",
+      "Søg på virksomhedsnavn eller CVR-nummer. Se virksomhedens status og regnskab gratis, og vælg en kreditrapport, hvis du skal give kredit.",
     answer:
       "Find CVR-nummeret ved at søge på virksomhedens navn, og vælg den rigtige juridiske enhed i søgeresultaterne. Har du allerede nummeret, kan du søge direkte på det. Tjek, at det ottecifrede CVR-nummer passer til navnet på tilbuddet, fakturaen eller aftalen. Se derefter, om virksomheden er aktiv, og kontrollér selskabsform, adresse, branche og ledelse. Hvis aftalen er stor eller indebærer kredit, bør du også læse den seneste årsrapport og se, hvordan økonomien har udviklet sig.",
     sections: [
@@ -553,7 +554,7 @@ function guideSchema(guide, canonical) {
       headline: guide.title,
       description: guide.description,
       datePublished: "2026-08-25",
-      dateModified: guide.updated ? "2026-11-24" : "2026-08-25",
+      dateModified: guide.modified || (guide.updated ? "2026-11-24" : "2026-08-25"),
       inLanguage: "da-DK",
       author: {
         "@type": "Organization",
@@ -601,6 +602,10 @@ function guideSchema(guide, canonical) {
 function renderGuide(guide) {
   const canonical = `https://www.creditreports.dk/da/guides/${guide.slug}/`;
   const sources = guide.sources.map((key) => guideSources[key]);
+  const updatedLabel = new Intl.DateTimeFormat("da-DK", { dateStyle: "long", timeZone: "UTC" })
+    .format(new Date(guide.modified || (guide.updated ? "2026-11-24" : "2026-08-25")));
+  const searchForm = `<form class="guide-search search-bar-form" role="search"${guide.updated ? ' action="https://companies.creditreports.dk/da/" method="get"' : ""} data-search-base="https://companies.creditreports.dk/da/"><input class="search-input" type="search" name="q" placeholder="${guide.searchFirst ? "Fx JYSK A/S eller 13590400" : "Navn eller CVR"}" aria-label="${guide.searchFirst ? "Søg på virksomhedsnavn eller CVR-nummer" : "Søg virksomhed"}"><button type="submit" class="search-btn">Søg</button></form>`;
+  const earlySearch = guide.searchFirst ? `<div id="find-virksomhed" class="guide-hero-search">${searchForm}</div>` : "";
   return page({
     title: `${guide.title} | CreditReports.dk`,
     description: guide.description,
@@ -610,24 +615,24 @@ function renderGuide(guide) {
     englishAlternate: false,
     headExtra: `${organizationSchemaDa}\n${guideSchema(guide, canonical)}`,
     body: `
-${hero('<a href="/da/guides/">Guides</a>', guide.title, guide.description)}
+${hero('<a href="/da/guides/">Guides</a>', guide.title, guide.description, earlySearch, guide.searchFirst)}
   <article class="guide-article">
     <div class="guide-layout container">
       <div class="guide-main">
         <p class="guide-answer">${guide.answer}</p>
-        <p class="guide-byline">Udarbejdet af Valuatum Oy's kreditanalyseteam · Sidst opdateret ${guide.updated ? "24. november 2026" : "25. august 2026"}</p>
+        <p class="guide-byline">Udarbejdet af Valuatum Oy's kreditanalyseteam · Sidst opdateret ${updatedLabel}</p>
         ${guide.sections.map(([heading, text]) => `<section><h2>${heading}</h2><p>${text}</p></section>`).join("\n")}
-        ${guide.updated ? `<section class="guide-report-cta" aria-labelledby="report-choice-heading"><h2 id="report-choice-heading">Fra CVR-tjek til kreditbeslutning</h2><p>Find virksomheden med navn eller CVR. Kontrollér først den gratis profil og regnskabsperioden. Skal du give kredit, kan du derefter vælge en standardrapport til €2 (ca. 15 kr.) eller en AI-kreditrapport til €3 (ca. 22 kr.) på virksomhedssiden.</p><p>Engangskøb uden abonnement. DKK-beløbene er vejledende; betaling sker i euro (EUR).</p><div class="guide-report-actions"><a class="btn btn-primary" href="#find-virksomhed">Find virksomhed</a><a class="btn btn-outline-dark" href="/sample-reports/ai-credit-report-sample.pdf" target="_blank" rel="noopener">Se AI-eksempelrapport (PDF)</a></div></section>` : ""}
-        <section><h2>Tjekliste</h2><ul class="guide-checklist">${guide.checklist.map((item) => `<li>${item}</li>`).join("")}</ul></section>
+${guide.updated ? `        <section class="guide-report-cta" aria-labelledby="report-choice-heading"><h2 id="report-choice-heading">Fra CVR-tjek til kreditbeslutning</h2><p>Find virksomheden med navn eller CVR. Kontrollér først den gratis profil og regnskabsperioden. Skal du give kredit, kan du derefter vælge en standardrapport til €2 (ca. 15 kr.) eller en AI-kreditrapport til €3 (ca. 22 kr.) på virksomhedssiden.</p><p>Engangskøb uden abonnement. DKK-beløbene er vejledende; betaling sker i euro (EUR).</p><div class="guide-report-actions"><a class="btn btn-primary" href="#find-virksomhed">Find virksomhed</a><a class="btn btn-outline-dark" href="/sample-reports/ai-credit-report-sample.pdf" target="_blank" rel="noopener">Se AI-eksempelrapport (PDF)</a></div></section>\n` : ""}        <section><h2>Tjekliste</h2><ul class="guide-checklist">${guide.checklist.map((item) => `<li>${item}</li>`).join("")}</ul></section>
         <section><h2>Ofte stillede spørgsmål</h2>${guide.faqs.map(([question, answer]) => `<details class="guide-faq"><summary>${question}</summary><p>${answer}</p></details>`).join("")}</section>
         <section class="guide-sources"><h2>Kilder og metode</h2><p>Guiden bygger på officielle virksomheds- og regnskabsdata. CreditReports.dk bruger desuden nøgletal og kreditrisikomodeller beregnet af Valuatum. Indholdet er lavet som støtte til jeres egen vurdering.</p><ul>${sources.map(([label, href]) => `<li><a href="${href}" target="_blank" rel="noopener">${label}</a></li>`).join("")}</ul></section>
       </div>
-      <aside class="guide-aside"${guide.updated ? ' id="find-virksomhed"' : ""} aria-label="Virksomhedssøgning">
-        <h2>Undersøg en virksomhed</h2>
+      <aside class="guide-aside"${guide.updated && !guide.searchFirst ? ' id="find-virksomhed"' : ""} aria-label="Virksomhedssøgning">
+        ${guide.searchFirst ? `<h2>Tjek en ny kunde</h2>
+        <p>Start med at finde den juridiske enhed. Se regnskabet, før du aftaler beløb og betalingsfrist.</p>
+        <a class="guide-hub-link" href="#find-virksomhed">Søg efter virksomhed</a>` : `<h2>Undersøg en virksomhed</h2>
         <p>Søg efter navn eller CVR-nummer, og se regnskaber, nøgletal og kreditrapport på virksomhedens profil.</p>
-        <form class="guide-search search-bar-form" role="search" action="https://companies.creditreports.dk/da/" method="get" data-search-base="https://companies.creditreports.dk/da/"><input class="search-input" type="search" name="q" placeholder="Navn eller CVR" aria-label="Søg virksomhed"><button type="submit" class="search-btn">Søg</button></form>
-        ${guide.updated ? `<noscript><p>Søgning med forslag kræver JavaScript. <a href="https://companies.creditreports.dk/da/companies/133268/jysk-as/">Se JYSK A/S som eksempel</a>, eller <a href="https://companies.creditreports.dk/da/">åbn virksomhedssøgningen</a>.</p></noscript>` : ""}
-        <a href="/da/guides/" class="guide-hub-link">Se alle guides</a>
+        ${searchForm}`}
+${guide.updated ? `        <noscript><p>Søgning med forslag kræver JavaScript. <a href="https://companies.creditreports.dk/da/companies/133268/jysk-as/">Se JYSK A/S som eksempel</a>, eller <a href="https://companies.creditreports.dk/da/">åbn virksomhedssøgningen</a>.</p></noscript>\n` : ""}        <a href="/da/guides/" class="guide-hub-link">Se alle guides</a>
       </aside>
     </div>
   </article>
@@ -657,6 +662,31 @@ write(
 
 for (const guide of guides)
   write(`da/guides/${guide.slug}/index.html`, renderGuide(guide));
+
+write(
+  "da/om-data-og-kreditvurdering/index.html",
+  page({
+    title: "Om data og kreditvurdering | CreditReports.dk",
+    description: "Se, hvor virksomhedsdata og årsrapporter kommer fra, hvordan Valuatum vurderer kreditrisiko, og hvem du kan kontakte.",
+    canonical: "https://www.creditreports.dk/da/om-data-og-kreditvurdering/",
+    cssDepth: 2,
+    englishAlternate: false,
+    scripts: ["nav", "main"],
+    headExtra: organizationSchemaDa,
+    body: `${hero("CreditReports.dk", "Om data og kreditvurdering", "Se, hvor tallene kommer fra, og hvordan du bruger dem i en kreditbeslutning.")}
+  <article class="guide-article">
+    <div class="guide-layout container">
+      <div class="guide-main">
+        <p>CreditReports.dk drives af <a href="https://www.valuatum.com/">Valuatum Oy</a> i Helsinki. Vi gør danske virksomhedsoplysninger og regnskaber tilgængelige og beregner nøgletal og kreditrisiko.</p>
+        <section><h2>Hvor kommer oplysningerne fra?</h2><p>Navn, CVR-nummer og virksomhedsstatus bygger på <a href="https://datacvr.virk.dk/">Det Centrale Virksomhedsregister</a>. Regnskabstal bygger på indberettede årsrapporter fra <a href="https://erhvervsstyrelsen.dk/">Erhvervsstyrelsen</a>. Virksomhedssiden viser regnskabsåret og linker til årsrapporten, når den er tilgængelig.</p></section>
+        <section><h2>Hvornår er tallene opdateret?</h2><p>En ny årsrapport vises, når den er indberettet og behandlet i vores system. Se regnskabsperioden på virksomhedssiden, før du bruger tallene. Kontrollér CVR, hvis en ændring i virksomhedsstatus er afgørende for din aftale.</p></section>
+        <section><h2>Hvordan vurderer vi kreditrisiko?</h2><p>Valuatums kreditrisikomodel bruger regnskabstal og finansielle nøgletal til at estimere konkursrisiko. En AI-kreditrapport forklarer desuden centrale fund i teksten. Brug rapporten sammen med det beløb, du vil fakturere, og den betalingshistorik, du har med kunden.</p><p><a href="/da/guides/konkursrisiko/">Læs om konkursrisiko og de vigtigste signaler</a></p></section>
+      </div>
+      <aside class="guide-aside" aria-labelledby="data-contact"><h2 id="data-contact">Spørgsmål til oplysningerne?</h2><p>Kontakt os, hvis du vil spørge til en rapport eller gøre opmærksom på en mulig fejl. Angiv virksomhedens CVR-nummer.</p><a class="guide-hub-link" href="/da/contact/">Kontakt CreditReports.dk</a></aside>
+    </div>
+  </article>`,
+  }),
+);
 
 write(
   "da/index.html",
