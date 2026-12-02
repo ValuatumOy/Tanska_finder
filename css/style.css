@@ -989,6 +989,10 @@ body::before {
   width: 100%;
 }
 
+.search-bar-form[data-search-action="order"] {
+  z-index: 1;
+}
+
 .search-bar {
   display: flex;
   align-items: center;
