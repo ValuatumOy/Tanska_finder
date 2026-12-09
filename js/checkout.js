@@ -8,7 +8,6 @@
     'use strict';
 
     const REPORT_TYPE = 'dk_ai_credit_risk';
-    const INDICATIVE_EUR_DKK = 7.4753; // ECB reference, 2026-10-13; checkout charges EUR.
     const locale = () => window.location.pathname.startsWith('/da/') ? 'da' : 'en';
 
     function init() {
@@ -69,16 +68,13 @@
                 .then((quote) => {
                     if (request !== priceRequest) return;
                     if (quote.reportType !== REPORT_TYPE || !Number.isInteger(quote.unitAmount) ||
-                        quote.unitAmount <= 0 || quote.currency !== 'eur') throw new Error('Invalid price');
+                        quote.unitAmount <= 0 || quote.currency !== 'dkk') throw new Error('Invalid price');
                     if (priceEl) {
-                        const eur = quote.unitAmount / 100;
-                        const price = new Intl.NumberFormat(locale(), {
-                            style: 'currency', currency: quote.currency,
-                        }).format(eur);
-                        const dkk = Math.round(eur * INDICATIVE_EUR_DKK);
-                        priceEl.textContent = price + (locale() === 'da'
-                            ? ' · ca. ' + dkk + ' kr. (DKK)'
-                            : ' · approx. DKK ' + dkk);
+                        const amount = quote.unitAmount / 100;
+                        const price = new Intl.NumberFormat(locale() === 'da' ? 'da-DK' : 'en-GB', {
+                            style: 'currency', currency: 'DKK', maximumFractionDigits: 0,
+                        }).format(amount);
+                        priceEl.textContent = price;
                     }
                     priceReady = true;
                     currentQuote = quote;
@@ -135,6 +131,7 @@
                 reportLang: 'en',
                 cancelPath: window.location.pathname,
                 expectedPriceCents: currentQuote.unitAmount,
+                expectedCurrency: 'dkk',
             };
 
             let analytics = null;
@@ -158,10 +155,9 @@
                 })
                 .then((data) => {
                     if (!data) return;
-                    if (!data || !data.url) throw new Error('No checkout URL returned');
-                    const quote = Number.isInteger(data.unitAmount) && data.unitAmount > 0 && typeof data.currency === 'string'
-                        ? { unitAmount: data.unitAmount, currency: data.currency.toLowerCase() }
-                        : currentQuote;
+                    if (!data.url || !data.sessionId || data.currency !== 'dkk' ||
+                        data.unitAmount !== currentQuote.unitAmount) throw new Error('Checkout price mismatch');
+                    const quote = { unitAmount: data.unitAmount, currency: data.currency };
                     const params = Object.assign({}, offerParams(quote), {
                         business_id: payload.businessId,
                         ...(typeof data.sessionId === 'string' && data.sessionId ? { checkout_id: data.sessionId } : {}),

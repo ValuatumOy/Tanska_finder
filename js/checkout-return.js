@@ -61,7 +61,7 @@
       Number.isInteger(data.taxTotal) && data.taxTotal >= 0 &&
       Number.isInteger(data.shippingTotal) && data.shippingTotal >= 0 &&
       data.taxTotal + data.shippingTotal <= data.amountTotal &&
-      data.currency === 'EUR' && typeof data.reportType === 'string';
+      ['DKK', 'EUR'].includes(data.currency) && typeof data.reportType === 'string';
   }
 
   async function verify() {

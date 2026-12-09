@@ -9,7 +9,7 @@
   'use strict';
 
   // ── Config ─────────────────────────────────────────
-  const AI_CREDIT_REPORT_PRICE = '€7.90 (approx. DKK 59)';
+  const AI_CREDIT_REPORT_PRICE = 'DKK 59';
 
   const SAMPLE_REPORT_URL = '/sample-reports/ai-credit-report-sample.pdf';
 
@@ -195,7 +195,7 @@
 
   // ── Expose globals for inline onclick usage ─────────
   window.CRModal = {
-    AI_CREDIT_REPORT_PRICE_DKK,
+    AI_CREDIT_REPORT_PRICE,
     SAMPLE_REPORT_URL,
     handleAiCreditReportOrder,
     handleStandardCreditRiskReportOrder,

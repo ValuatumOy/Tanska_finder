@@ -7,8 +7,8 @@ const path = require('node:path');
 const source = fs.readFileSync(path.join(__dirname, '../js/checkout-return.js'), 'utf8');
 const paid = {
   paid: true, pending: false, livemode: true, internalTest: false,
-  transactionId: 'cs_live_example', amountTotal: 300, currency: 'EUR',
-  reportType: 'dk_ai_credit_risk', reportLang: 'en', taxTotal: 60, shippingTotal: 0,
+  transactionId: 'cs_live_example', amountTotal: 5900, currency: 'DKK',
+  reportType: 'dk_ai_credit_risk', reportLang: 'en', taxTotal: 1180, shippingTotal: 0,
 };
 const flush = () => new Promise(resolve => setImmediate(resolve));
 
@@ -44,12 +44,12 @@ test('verified paid purchase uses actual net/gross amounts and persistent dedup'
   assert.equal(result.nodes.title.textContent, 'Payment confirmed');
   assert.equal(result.events.length, 2);
   assert.equal(result.events[0][1], 'purchase');
-  assert.equal(result.events[0][2].value, 2.4);
-  assert.equal(result.events[0][2].tax, 0.6);
-  assert.equal(result.events[0][2].currency, 'EUR');
+  assert.equal(result.events[0][2].value, 47.2);
+  assert.equal(result.events[0][2].tax, 11.8);
+  assert.equal(result.events[0][2].currency, 'DKK');
   assert.equal(result.events[0][2].checkout_id, paid.transactionId);
   assert.equal(result.events[1][1], 'ai_report_purchase_success');
-  assert.equal(result.events[1][2].value, 3);
+  assert.equal(result.events[1][2].value, 59);
   assert.equal(result.requests[0].url, '/api/checkout-summary?session_id=cs_live_example');
   assert.equal(result.requests[0].options.cache, 'no-store');
   const refresh = run([paid], { storage: result.storage });
@@ -79,6 +79,15 @@ test('server-managed purchase remains confirmed without sending a second browser
   assert.equal(result.storage.size, 0);
 });
 
+test('pre-switch EUR sessions can still complete on the return page', async () => {
+  const legacyPaid = { ...paid, amountTotal: 300, currency: 'EUR', taxTotal: 60 };
+  const result = run([legacyPaid]);
+  await flush();
+  assert.equal(result.nodes.title.textContent, 'Payment confirmed');
+  assert.equal(result.events[0][2].currency, 'EUR');
+  assert.equal(result.events[0][2].value, 2.4);
+});
+
 test('purchase waits for consent and does not mark before analytics is ready', async () => {
   const result = run([paid], { consent: false });
   await flush();
@@ -95,7 +104,7 @@ test('test, internal, unpaid and foreign/malformed summaries never emit purchase
     { ...paid, livemode: false }, { ...paid, internalTest: true },
     { ...paid, internalTest: undefined }, { ...paid, paid: false },
     { ...paid, transactionId: 'cs_other' }, { ...paid, amountTotal: 0 },
-    { ...paid, taxTotal: 900 }, { ...paid, currency: 'USD' },
+    { ...paid, taxTotal: 6000 }, { ...paid, currency: 'USD' },
     new Error('Unavailable'),
   ]) {
     const result = run([response]);
