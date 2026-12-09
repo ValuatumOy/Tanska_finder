@@ -411,9 +411,12 @@
     input.setAttribute("aria-haspopup", "listbox");
     input.setAttribute("aria-controls", dropdown.id);
 
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
-    });
+    const submitsToDirectory = form.matches(".guide-search[action]");
+    if (!submitsToDirectory) {
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+      });
+    }
 
     form.addEventListener("focusout", () => {
       window.setTimeout(() => {
@@ -449,7 +452,7 @@
     });
 
     input.addEventListener("keydown", (event) => {
-      if (event.key === "Enter") {
+      if (event.key === "Enter" && !submitsToDirectory) {
         event.preventDefault();
         return;
       }

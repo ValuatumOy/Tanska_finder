@@ -1349,6 +1349,9 @@ button.search-dropdown-link {
   grid-template-columns: minmax(0, 1fr) auto;
   margin-top: 1.25rem;
 }
+.guide-search[action] .search-btn {
+  display: inline-block;
+}
 .guide-search .search-input {
   width: 100%;
   min-width: 0;
