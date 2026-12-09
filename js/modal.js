@@ -9,7 +9,7 @@
   'use strict';
 
   // ── Config ─────────────────────────────────────────
-  const AI_CREDIT_REPORT_PRICE_DKK = '€3';
+  const AI_CREDIT_REPORT_PRICE = '€7.90 (approx. DKK 59)';
 
   const SAMPLE_REPORT_URL = '/sample-reports/ai-credit-report-sample.pdf';
 
@@ -109,7 +109,7 @@
       const badge  = this.container.querySelector('#modalBadge');
 
       if (title)  title.textContent  = isAI ? 'Order AI Credit Report' : 'Order Credit Risk Report';
-      if (price)  price.textContent  = isAI ? `${AI_CREDIT_REPORT_PRICE_DKK} DKK / report` : 'See pricing page';
+      if (price)  price.textContent  = isAI ? `${AI_CREDIT_REPORT_PRICE} / report` : 'See pricing page';
       if (submit) submit.textContent = isAI ? 'Continue to payment' : 'Order report';
       if (badge) {
         badge.textContent = isAI ? 'AI Credit Report' : 'Credit Risk Report';

@@ -195,8 +195,8 @@
     const meta = document.createElement("span");
     meta.className = "search-dropdown-meta";
     meta.textContent = companyCode
-      ? `CVR: ${companyCode} · ${localized("Buy AI Credit Report", "Køb AI-kreditrapport")} · €3 (ca. 22 kr.)`
-      : `${localized("Buy AI Credit Report", "Køb AI-kreditrapport")} · €3 (ca. 22 kr.)`;
+      ? `CVR: ${companyCode} · ${localized("Buy AI Credit Report", "Køb AI-kreditrapport")} · ${localized("€7.90 (approx. DKK 59)", "€7,90 (ca. 59 kr.)")}`
+      : `${localized("Buy AI Credit Report", "Køb AI-kreditrapport")} · ${localized("€7.90 (approx. DKK 59)", "€7,90 (ca. 59 kr.)")}`;
 
     button.append(company, meta);
 
