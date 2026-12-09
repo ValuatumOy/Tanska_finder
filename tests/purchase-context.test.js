@@ -41,3 +41,21 @@ test('blocked analytics times out without blocking payment; malformed identifier
   assert.equal(await h.result, null);
   assert.equal(await run({ client: 'email@example.com' }).result, null);
 });
+
+test('checkout analytics events are suppressed unless consent is still granted', () => {
+  const trackSource = source.slice(source.indexOf('  function track(name, params)'), source.indexOf('  function purchaseContext()'));
+  for (const consent of ['granted', 'denied']) {
+    const sent = [];
+    const scope = {
+      currentConsent: () => consent,
+      window: {
+        CRAnalytics: { isEnabled: () => consent === 'granted' },
+        gtag: (...args) => sent.push(args),
+      },
+    };
+    vm.createContext(scope);
+    vm.runInContext(trackSource + '\nthis.track = track;', scope);
+    scope.track('begin_checkout', { value: 7.5 });
+    assert.equal(sent.length, consent === 'granted' ? 1 : 0);
+  }
+});

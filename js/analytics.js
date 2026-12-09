@@ -15,7 +15,17 @@
   };
 
   let loaded = false;
-  window.CRAnalytics = { isEnabled: () => loaded, purchaseContext };
+  window.CRAnalytics = { isEnabled: () => loaded && currentConsent() === 'granted', purchaseContext, track };
+
+  function track(name, params) {
+    if (!window.CRAnalytics.isEnabled() || typeof window.gtag !== 'function') return false;
+    try {
+      window.gtag('event', name, params || {});
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
 
   function purchaseContext() {
     if (!loaded || currentConsent() !== 'granted') return Promise.resolve(null);

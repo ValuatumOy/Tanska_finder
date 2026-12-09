@@ -6,8 +6,11 @@ const vm = require('node:vm');
 const source = fs.readFileSync(path.join(__dirname, '../js/checkout.js'), 'utf8');
 const flush = () => new Promise(resolve => setImmediate(resolve));
 
-function run(quote, lang = 'en') {
+function run(quote, lang = 'en', postResponses = [{ url: 'https://checkout.example/mock', sessionId: 'cs_live_mock', unitAmount: 750, currency: 'eur' }]) {
   const nodes = {}, listeners = {}, requests = [];
+  const events = [];
+  const quotes = Array.isArray(quote) ? quote.slice() : [quote];
+  const posts = postResponses.slice();
   for (const id of ['orderModalOverlay', 'orderConfirmModal', 'orderConfirmClose', 'orderConfirmSubmit', 'orderConfirmCompany', 'orderConfirmPrice', 'orderConfirmError']) {
     nodes[id] = {
       textContent: id === 'orderConfirmSubmit' ? 'Continue to payment' : '',
@@ -16,18 +19,25 @@ function run(quote, lang = 'en') {
       addEventListener: (name, callback) => { listeners[id + ':' + name] = callback; },
     };
   }
-  const window = { location: { pathname: '/' + lang + '/ai-credit-report/order/' }, setTimeout() {}, addEventListener() {} };
+  const window = {
+    location: { pathname: '/' + lang + '/ai-credit-report/order/' }, setTimeout() {}, addEventListener() {},
+    CRAnalytics: { purchaseContext: async () => ({ consent: 'granted' }), track: (name, params) => { events.push([name, params]); return true; } },
+  };
   vm.runInNewContext(source, {
     window, Intl, console,
     document: { getElementById: id => nodes[id], body: { style: {} }, addEventListener: (name, callback) => { listeners[name] = callback; } },
     fetch: async (url, options) => {
       requests.push({ url, options });
-      if (options.method === 'POST') return { ok: true, json: async () => ({ url: 'https://checkout.example/mock' }) };
-      return { ok: quote !== null, json: async () => quote };
+      if (options.method === 'POST') {
+        const response = posts.shift();
+        return { status: response.status || 200, ok: !response.status || response.status < 400, json: async () => response };
+      }
+      const currentQuote = quotes.length > 1 ? quotes.shift() : quotes[0];
+      return { ok: currentQuote !== null, json: async () => currentQuote };
     },
   });
   listeners.DOMContentLoaded();
-  return { nodes, requests, open: () => window.CRCheckout.open({ fid: '123', businessId: '12345678', companyName: 'Example' }), submit: () => listeners['orderConfirmSubmit:click'](), window };
+  return { nodes, requests, events, open: () => window.CRCheckout.open({ fid: '123', businessId: '12345678', companyName: 'Example' }), submit: () => listeners['orderConfirmSubmit:click'](), window };
 }
 
 test('confirmation blocks checkout until the actual Stripe price is loaded', async () => {
@@ -49,7 +59,50 @@ test('confirmation blocks checkout until the actual Stripe price is loaded', asy
   assert.equal(result.nodes.orderConfirmCompany.textContent, 'Example · CVR: 12345678');
   assert.equal(payload.reportLang, 'en');
   assert.equal(payload.cancelPath, '/en/ai-credit-report/order/');
+  assert.equal(payload.expectedPriceCents, 750);
+  assert.deepEqual(result.events.map(event => event[0]), ['report_offer_open', 'begin_checkout', 'ai_report_checkout_redirect']);
+  assert.equal(result.events[0][1].value, 7.5);
+  assert.equal(JSON.stringify(result.events[0][1].items), JSON.stringify([{ item_id: 'dk_ai_credit_risk', item_name: 'dk_ai_credit_risk', price: 7.5, quantity: 1 }]));
+  assert.equal(result.events[1][1].checkout_id, 'cs_live_mock');
+  assert.equal(result.events[1][1].value, 7.5);
   assert.equal(result.window.location.href, 'https://checkout.example/mock');
+});
+
+test('older checkout response uses the displayed quote without inventing a checkout id', async () => {
+  const result = run({ reportType: 'dk_ai_credit_risk', unitAmount: 750, currency: 'eur' }, 'en', [{ url: 'https://checkout.example/old' }]);
+  result.open();
+  await flush();
+  result.submit();
+  await flush();
+  const begin = result.events.find(event => event[0] === 'begin_checkout')[1];
+  assert.equal(begin.value, 7.5);
+  assert.equal('checkout_id' in begin, false);
+});
+
+test('price conflict refreshes the quote and requires a second explicit submit', async () => {
+  const result = run(
+    [
+      { reportType: 'dk_ai_credit_risk', unitAmount: 300, currency: 'eur' },
+      { reportType: 'dk_ai_credit_risk', unitAmount: 400, currency: 'eur' },
+    ],
+    'en',
+    [{ status: 409 }, { url: 'https://checkout.example/repriced', sessionId: 'cs_live_repriced', unitAmount: 400, currency: 'eur' }],
+  );
+  result.open();
+  await flush();
+  result.submit();
+  await flush();
+  await flush();
+  assert.equal(result.nodes.orderConfirmPrice.textContent, '€4.00 · approx. DKK 30');
+  assert.match(result.nodes.orderConfirmError.textContent, /price changed/i);
+  assert.equal(result.events.filter(event => event[0] === 'begin_checkout').length, 0);
+  result.submit();
+  await flush();
+  const payload = JSON.parse(result.requests.filter(request => request.options.method === 'POST')[1].options.body);
+  assert.equal(payload.expectedPriceCents, 400);
+  assert.equal(result.events.filter(event => event[0] === 'begin_checkout').length, 1);
+  assert.equal(result.events.find(event => event[0] === 'begin_checkout')[1].value, 4);
+  assert.equal(result.window.location.href, 'https://checkout.example/repriced');
 });
 
 test('Danish confirmation shows the exact EUR quote and indicative DKK without changing payment', async () => {

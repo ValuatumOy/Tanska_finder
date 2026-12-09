@@ -25,6 +25,7 @@
         let current = null;
         let submitting = false;
         let priceReady = false;
+        let currentQuote = null;
         let priceRequest = 0;
         let lastFocused = null;
         const defaultLabel = submitBtn.textContent;
@@ -56,6 +57,7 @@
             hideError();
             setSubmitting(false);
             priceReady = false;
+            currentQuote = null;
             const request = ++priceRequest;
             submitBtn.disabled = true;
             if (priceEl) priceEl.textContent = locale() === 'da' ? 'Henter pris…' : 'Loading price…';
@@ -79,7 +81,9 @@
                             : ' · approx. DKK ' + dkk);
                     }
                     priceReady = true;
+                    currentQuote = quote;
                     submitBtn.disabled = false;
+                    window.CRAnalytics?.track?.('report_offer_open', offerParams(quote));
                 })
                 .catch(() => {
                     if (request !== priceRequest) return;
@@ -94,6 +98,17 @@
             overlay.setAttribute('aria-hidden', 'false');
             document.body.style.overflow = 'hidden';
             window.setTimeout(() => modal.focus(), 60);
+        }
+
+        function offerParams(quote) {
+            const value = quote.unitAmount / 100;
+            return {
+                report_type: REPORT_TYPE,
+                lang: locale(),
+                currency: quote.currency.toUpperCase(),
+                value,
+                items: [{ item_id: REPORT_TYPE, item_name: REPORT_TYPE, price: value, quantity: 1 }],
+            };
         }
 
         function close() {
@@ -119,6 +134,7 @@
                 lang: locale(),
                 reportLang: 'en',
                 cancelPath: window.location.pathname,
+                expectedPriceCents: currentQuote.unitAmount,
             };
 
             let analytics = null;
@@ -130,21 +146,28 @@
                 body: JSON.stringify(payload),
             })
                 .then((res) => {
+                    if (res.status === 409) {
+                        open(current);
+                        showError(locale() === 'da'
+                            ? 'Prisen er ændret. Bekræft den opdaterede pris for at fortsætte.'
+                            : 'The price changed. Review and confirm the updated price to continue.');
+                        return null;
+                    }
                     if (!res.ok) throw new Error(`HTTP ${res.status}`);
                     return res.json();
                 })
                 .then((data) => {
+                    if (!data) return;
                     if (!data || !data.url) throw new Error('No checkout URL returned');
-                    try {
-                        if (typeof window.gtag === 'function') {
-                            window.gtag('event', 'ai_report_checkout_redirect', {
-                                report_type: payload.reportType,
-                                business_id: payload.businessId,
-                            });
-                        }
-                    } catch (e) {
-                        /* analytics must never break checkout */
-                    }
+                    const quote = Number.isInteger(data.unitAmount) && data.unitAmount > 0 && typeof data.currency === 'string'
+                        ? { unitAmount: data.unitAmount, currency: data.currency.toLowerCase() }
+                        : currentQuote;
+                    const params = Object.assign({}, offerParams(quote), {
+                        business_id: payload.businessId,
+                        ...(typeof data.sessionId === 'string' && data.sessionId ? { checkout_id: data.sessionId } : {}),
+                    });
+                    window.CRAnalytics?.track?.('begin_checkout', params);
+                    window.CRAnalytics?.track?.('ai_report_checkout_redirect', params);
                     window.location.href = data.url;
                 })
                 .catch((err) => {

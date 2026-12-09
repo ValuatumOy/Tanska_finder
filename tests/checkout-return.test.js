@@ -47,6 +47,7 @@ test('verified paid purchase uses actual net/gross amounts and persistent dedup'
   assert.equal(result.events[0][2].value, 2.4);
   assert.equal(result.events[0][2].tax, 0.6);
   assert.equal(result.events[0][2].currency, 'EUR');
+  assert.equal(result.events[0][2].checkout_id, paid.transactionId);
   assert.equal(result.events[1][1], 'ai_report_purchase_success');
   assert.equal(result.events[1][2].value, 3);
   assert.equal(result.requests[0].url, '/api/checkout-summary?session_id=cs_live_example');

@@ -32,6 +32,7 @@
     try {
       window.gtag('event', 'purchase', {
         transaction_id: summary.transactionId,
+        checkout_id: summary.transactionId,
         value,
         currency: summary.currency,
         tax: summary.taxTotal / 100,
